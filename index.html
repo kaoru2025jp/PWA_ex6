@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PWA32</title>
+
+<style>
+body {
+  font-size: 18px;
+  padding: 10px;
+}
+input, button {
+  width: 100%;
+  font-size: 18px;
+  margin-top: 8px;
+}
+</style>
+</head>
+<body>
+
+<h2>入力</h2>
+
+<label>B: <input type="number" id="B"></label>
+<label>V: <input type="number" id="V"></label>
+<label>S: <input type="number" id="S"></label>
+<label>T: <input type="number" id="T" value="1"></label>
+
+<button onclick="start()">計算開始</button>
+<button onclick="stopSim()">停止</button>
+
+<h3>O（中間値）</h3>
+<div id="O"></div>
+
+<h3>M（シミュレーション）</h3>
+<pre id="result"></pre>
+
+<script>
+let stopFlag = false;
+
+async function start() {
+  stopFlag = false;
+
+  const B = parseFloat(document.getElementById("B").value);
+  const V = parseFloat(document.getElementById("V").value);
+  const S = parseFloat(document.getElementById("S").value);
+  const T = parseFloat(document.getElementById("T").value);
+
+  if (isNaN(B) || isNaN(V) || isNaN(S) || isNaN(T)) {
+    alert("値を入力してください");
+    return;
+  }
+
+  // ①
+  const O = (B - S) / T;
+  document.getElementById("O").innerText = O.toFixed(6);
+
+  // ②
+  const B1 = B * V - O;
+
+  try {
+    const url = `★GASのURL★?B1=${B1}&V=${V}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    simulate(data);
+
+  } catch (e) {
+    alert("通信エラー");
+    console.error(e);
+  }
+}
+
+function simulate(data) {
+  let i = 0;
+
+  function step() {
+    if (stopFlag || i >= data.length) return;
+
+    const d = data[i];
+
+    document.getElementById("result").innerText =
+      `r=${d.r.toFixed(2)} → M=${d.M.toFixed(6)}`;
+
+    i++;
+    setTimeout(step, 120);
+  }
+
+  step();
+}
+
+function stopSim() {
+  stopFlag = true;
+}
+</script>
+
+</body>
+</html>
+
